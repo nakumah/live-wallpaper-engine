@@ -1,0 +1,8 @@
+pygame
+numpy
+pandas
+PyOpenGL
+PyOpenGL_accelerate
+PySide6
+pynput
+sounddevice
