@@ -1,11 +1,38 @@
 import numpy as np
 from OpenGL.GL import *
 from OpenGL.GLUT import (GLUT_BITMAP_HELVETICA_18)
+from OpenGL.GL.shaders import compileProgram, compileShader
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
 from core.app_colors import appColors
-from core.helpers import radial_decay_waves
+from models.camera import Camera
+
+VERTEX_SHADER = """
+#version 330 core
+
+layout(location = 0) in vec3 position;
+uniform mat4 u_mvp;
+
+void main()
+{
+    gl_Position = u_mvp * vec4(position, 1.0);
+}
+
+"""
+
+
+FRAGMENT_SHADER = """
+#version 330 core
+
+out vec4 FragColor;
+
+void main()
+{
+    FragColor = vec4(1.0, 1.0, 1.0, 1.0); // white wireframe
+}
+
+"""
 
 
 class Landscape(QObject):
@@ -19,8 +46,9 @@ class Landscape(QObject):
         self.__faceColor = QColor(appColors.light_tint_rbg)
         self.__lineColor = QColor(appColors.light_shade_rbg)
         self.__landscapeSize = 50
-        self.__vertices = self.__createLandscape(self.__landscapeSize)
-        self.__baseLandscape = self.__vertices.copy()
+        self.__landscapeScale = 50
+        self.__vertices: np.ndarray = self.__createLandscapeVertices(self.__landscapeSize, self.__landscapeScale)
+        self.__faces: np.ndarray = self.__createLandscapeFaces(self.__vertices)
         self.__landscapeUpdateIndex = 0
 
         self.__slotGridIndex = self.__deriveSubGridIndices(30, 30)
@@ -36,66 +64,67 @@ class Landscape(QObject):
 
         self.__timeStep = 1.0
 
+        self.shader = None
+        self.VAO = None
+        self.VBO = None
+        self.EBO = None
+
     # region OpenGL
 
     def initializeGL(self):
-        pass
 
-    def draw(self):
-        rows, cols, _ = self.__vertices.shape
+        self.shader = compileProgram(
+            compileShader(VERTEX_SHADER, GL_VERTEX_SHADER),
+            compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER)
+        )
 
-        # --- PASS 1: transparent faces ---
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
-        for i in range(rows - 1):
-            glBegin(GL_TRIANGLE_STRIP)
-            for j in range(cols):
-                v1 = self.__vertices[i, j]
-                v2 = self.__vertices[i + 1, j]
+        vertices = self.glVertices()
+        faces = self.glFaces()
 
-                glColor4f(self.__lineColor.redF(), self.__lineColor.greenF(), self.__lineColor.blueF(),
-                          0.3)  # RGBA, alpha = 0.3
-                glVertex3f(*v1)
-                glVertex3f(*v2)
-            glEnd()
+        # VAO/VBO/EBO
+        self.VAO = glGenVertexArrays(1)
+        glBindVertexArray(self.VAO)
 
-        # --- PASS 2: solid mesh lines ---
+        self.VBO = glGenBuffers(1)
+        glBindBuffer(GL_ARRAY_BUFFER, self.VBO)
+        glBufferData(GL_ARRAY_BUFFER, vertices.nbytes, vertices, GL_STATIC_DRAW)
+
+        self.EBO = glGenBuffers(1)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.EBO)
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, faces.nbytes, faces, GL_STATIC_DRAW)
+
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, ctypes.c_void_p(0))
+        glEnableVertexAttribArray(0)
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0)
+        glBindVertexArray(0)
+
+    def draw(self, camera: Camera):
+        glUseProgram(self.shader)
+
+        # camera
+        mvp = camera.MVP_matrix().data()
+        u_mvp = glGetUniformLocation(self.shader, "u_mvp")
+        glUniformMatrix4fv(u_mvp, 1, GL_FALSE, mvp)
+
+        # Wireframe mode
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
-        glLineWidth(1.5)
-        glColor4f(self.__lineColor.redF(), self.__lineColor.greenF(), self.__lineColor.blueF(), 1.0)  # solid lines
-        for i in range(rows - 1):
-            glBegin(GL_TRIANGLE_STRIP)
-            for j in range(cols):
-                v1 = self.__vertices[i, j]
-                v2 = self.__vertices[i + 1, j]
-                glVertex3f(*v1)
-                glVertex3f(*v2)
-            glEnd()
+        glDisable(GL_CULL_FACE)
+        glLineWidth(1)
 
-        # Reset back to fill mode (for other objects like squares)
+        # Draw
+        glBindVertexArray(self.VAO)
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.EBO)
+        glDrawElements(GL_TRIANGLES, self.__faces.size, GL_UNSIGNED_INT, None)
+        glBindVertexArray(0)
+
+        # Reset polygon mode
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
+
 
     # endregion
 
     # region workers
-
-    def __updateLandscape(self):
-        size = self.__landscapeSize
-        i = self.__landscapeUpdateIndex % size
-        i = i if i > 0 else 0
-        X, V = radial_decay_waves(
-            X0=self.__baseLandscape.reshape((size * size, 3)),
-            t=float(self.__timeStep),
-            waves=self.__waves,
-            origin=self.getVertexAtSlot(self.__currentSlot),
-            decay=self.__noiseAmplitude,
-            mode="exp"
-        )
-        self.__landscapeUpdateIndex += 1
-        if self.__landscapeUpdateIndex >= size:
-            self.__landscapeUpdateIndex = 0
-            # self.__timesScale = np.flip(self.__timesScale)
-
-        self.__vertices = X.reshape((size, size, 3))
 
     def __deriveSubGridIndices(self, row: int, col: int) -> np.ndarray:
         size = self.__landscapeSize
@@ -107,13 +136,36 @@ class Landscape(QObject):
         _y = np.arange(start, start + col)
         return np.dstack(np.meshgrid(_x, _y))
 
+
+    def __createLandscapeFaces(self, vertices: np.ndarray) -> np.ndarray:
+        assert vertices.ndim == 3
+        assert vertices.shape[2] == 3
+
+        arr = []
+        rows, cols, _ = self.__vertices.shape
+
+        for i in range(rows - 1):
+            for j in range(cols - 1):
+                v1 = i * rows + j
+                v2 = v1 + 1
+                v3 = (i + 1) * rows + j
+                v4 = v3 + 1
+
+                # Face 1: (i,j), (i+1,j), (i+1,j+1)
+                # Face 2: (i,j), (i+1,j+1), (i,j+1)
+                arr.append([v1, v2, v3])
+                arr.append([v1, v3, v4])
+
+        faces = np.array(arr, dtype=np.float32)
+        return faces
+
     @staticmethod
-    def __createLandscape(size: int) -> np.ndarray:
+    def __createLandscapeVertices(size: int, scale: float) -> np.ndarray:
         f = 1 * np.pi
-        x = np.linspace(-size, size, size)
-        z = np.linspace(-size, size, size)
+        x = np.linspace(-scale, scale, size)
+        z = np.linspace(-scale, scale, size)
         xx, zz = np.meshgrid(x, z)
-        curve = 2 * np.log(np.linspace(1, size, size))
+        curve = 2 * np.log1p(np.linspace(1, scale, size))
         y =  np.cos(f * z)
         yy = np.full(xx.shape, y).T * curve
 
@@ -167,7 +219,10 @@ class Landscape(QObject):
         return self.__vertices
 
     def glVertices(self) -> np.ndarray:
-        return self.__vertices.astype(np.float32).reshape(-1, 3)
+        return self.__vertices.reshape(-1, 3).flatten().astype(np.float32)
+
+    def glFaces(self) -> np.ndarray:
+        return self.__faces.flatten().astype(np.uint32)
 
     # endregion
 

@@ -6,3 +6,4 @@ PyOpenGL_accelerate
 PySide6
 pynput
 sounddevice
+freetype-py

@@ -44,12 +44,6 @@ class GLWidget(QOpenGLWidget):
         self.__mousePos: QVector2D = QVector2D(0, 0)
         self.__t0 = time.time()
 
-
-
-    def viewMatrix(self):
-        matrix = QMatrix4x4()
-        matrix.lookAt(self.__camera.location(), self.__camera.focusPoint(), self.__camera.up())
-
     # region event handlers
 
     def __handleFrameTimer(self):
@@ -135,7 +129,9 @@ class GLWidget(QOpenGLWidget):
         loc.setY(mul * focusVector.y() + loc.y())
         loc.setZ(mul * focusVector.z() + loc.z())
         self.__camera.setLocation(loc)
+    # endregion
 
+    # region openGL
     def initializeGL(self):
         glClearColor(self.__backgroundColor.redF(), self.__backgroundColor.greenF(), self.__backgroundColor.blueF(),
                      1.0)
@@ -151,6 +147,7 @@ class GLWidget(QOpenGLWidget):
 
         # prime the axis
         self.__axes.initializeGL()
+        self.__landscape.initializeGL()
 
     def paintGL(self):
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
@@ -162,16 +159,13 @@ class GLWidget(QOpenGLWidget):
         )
 
         # self.__drawText()
-        self.__axes.draw()
-        self.__landscape.draw()
+        self.__axes.draw(self.__camera)
+        self.__landscape.draw(self.__camera)
         self.__drawNodes()
 
     def resizeGL(self, w, h):
+        self.__camera.setAspectRatio(w / h if h else 1.0)
         glViewport(0, 0, w, h)
-        glMatrixMode(GL_PROJECTION)
-        glLoadIdentity()
-        gluPerspective(60.0, w / h if h else 1, 0.1, 100.0)
-        glMatrixMode(GL_MODELVIEW)
 
     # endregion
 
