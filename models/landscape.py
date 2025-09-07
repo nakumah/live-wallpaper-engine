@@ -36,7 +36,6 @@ class Landscape(QObject):
 
         self.__timeStep = 1.0
 
-
     # region OpenGL
 
     def initializeGL(self):
@@ -129,7 +128,6 @@ class Landscape(QObject):
         except IndexError:
             return False
 
-
     def unflagSlot(self, slot: tuple[int, int]) -> bool:
         try:
             self.__slots[slot[0], slot[1]] = 0
@@ -176,7 +174,7 @@ class Landscape(QObject):
     # region setters
 
     def setTimeStep(self, timeStep: float) -> None:
-        pass
+        self.__timeStep = timeStep
 
     def setNoiseAmplitude(self, amp: float) -> None:
         self.__noiseAmplitude = amp

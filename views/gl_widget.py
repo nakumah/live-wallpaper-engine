@@ -1,4 +1,5 @@
 import numpy as np
+import time
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GLUT import (glutBitmapCharacter, GLUT_BITMAP_HELVETICA_18, glutInit, glutInitDisplayMode, GLUT_DOUBLE,
@@ -8,7 +9,6 @@ from PySide6.QtGui import QColor, QVector3D, QMatrix4x4, QVector2D
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from core.app_colors import appColors
-from core.helpers import radial_decay_waves
 from models.axes import Axes
 from models.camera import Camera
 from models.landscape import Landscape
@@ -42,6 +42,7 @@ class GLWidget(QOpenGLWidget):
         self.__camera = Camera(self)
         self.__camera.loadCamera("camera.csv")
         self.__mousePos: QVector2D = QVector2D(0, 0)
+        self.__t0 = time.time()
 
 
 
@@ -52,6 +53,8 @@ class GLWidget(QOpenGLWidget):
     # region event handlers
 
     def __handleFrameTimer(self):
+        self.__landscape.setTimeStep(time.time() - self.__t0)
+
         aliveNodes = list(self.__aliveNodes.values())
         for node in aliveNodes:
             # let the nodes move with the landscape
