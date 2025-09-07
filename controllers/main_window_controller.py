@@ -47,7 +47,7 @@ class MainWindowController:
 
     # region event handlers
     def handleListenerReady(self, amp: float):
-        self.view.glWidget.setNoiseAmplitude(amp)
+        self.view.glWidget.applyNoise(amp)
 
     def handleDBResults(self, res: DatabaseResults):
         print(res.taskId())

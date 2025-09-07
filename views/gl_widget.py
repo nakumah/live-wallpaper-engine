@@ -11,6 +11,7 @@ from core.app_colors import appColors
 from core.helpers import radial_decay_waves
 from models.axes import Axes
 from models.camera import Camera
+from models.landscape import Landscape
 from models.node import Node
 
 
@@ -18,24 +19,19 @@ class GLWidget(QOpenGLWidget):
     def __init__(self):
         super().__init__()
 
-        self.__lineColor = QColor(appColors.light_rbg)
         self.__backgroundColor = QColor(appColors.dark_rbg)
         self.__textColor = QColor(appColors.danger_rbg)
-        self.__landscapeSize = 50
-        self.__landscape = self.__createLandscape(self.__landscapeSize)
-        self.__baseLandscape = self.__landscape.copy()
-        self.__landscapeUpdateIndex = 0
 
-        self.__slotGridIndex = self.__deriveSubGridIndices(30, 30)
-        self.__slots = np.zeros((self.__slotGridIndex.shape[0], self.__slotGridIndex.shape[1]))
-        self.__currentSlot = (0, 0)
+        self.__landscape = Landscape()
+        self.__axes = Axes()
+
         self.__aliveNodes: dict[str, Node] = {}
 
-        self.__landscapeTimer = QTimer()
-        self.__landscapeTimer.setSingleShot(False)
-        self.__landscapeTimer.setInterval(30)  # every 0.2 second
-        self.__landscapeTimer.timeout.connect(self.__updateLandscape)
-        self.__landscapeTimer.start()
+        # self.__landscapeTimer = QTimer()
+        # self.__landscapeTimer.setSingleShot(False)
+        # self.__landscapeTimer.setInterval(30)  # every 0.2 second
+        # self.__landscapeTimer.timeout.connect(self.__updateLandscape)
+        # self.__landscapeTimer.start()
 
         self.__frameTimer = QTimer()
         self.__frameTimer.setSingleShot(False)
@@ -47,17 +43,6 @@ class GLWidget(QOpenGLWidget):
         self.__camera.loadCamera("camera.csv")
         self.__mousePos: QVector2D = QVector2D(0, 0)
 
-        self.__axes = Axes()
-
-        self.__waves = [
-            # Longitudinal wave traveling along +Z, displacing along k (ripple)
-            {'A': 0.3, 'k': [0, 0, 2 * np.pi / 8], 'omega': 5.0, 'phi': 0.0, 'dir': None},
-            # Transverse wave traveling along +X, displacing along +Y (flag-like)
-            {'A': 0.8, 'k': [2 * np.pi / 12, 0, 0], 'omega': 8.0, 'phi': 0.5, 'dir': [0, 1, 0]},
-        ]
-        t = np.linspace(0, 60, 60)
-        self.__timesScale = t
-        self.__noiseAmplitude = 0.2
 
 
     def viewMatrix(self):
@@ -70,7 +55,7 @@ class GLWidget(QOpenGLWidget):
         aliveNodes = list(self.__aliveNodes.values())
         for node in aliveNodes:
             # let the nodes move with the landscape
-            node.setCenter(self.__getVertexAtSlot(node.slot()))
+            node.setCenter(self.__landscape.getVertexAtSlot(node.slot()))
             node.hurt()
 
         self.update()
@@ -173,9 +158,9 @@ class GLWidget(QOpenGLWidget):
             self.__camera.up().x(), self.__camera.up().y(), self.__camera.up().z(),
         )
 
-        self.__axes.draw()
         # self.__drawText()
-        self.__drawLandscape()
+        self.__axes.draw()
+        self.__landscape.draw()
         self.__drawNodes()
 
     def resizeGL(self, w, h):
@@ -202,8 +187,8 @@ class GLWidget(QOpenGLWidget):
 
         node = Node(pid)
 
-        slot = self.__getEmptySlot()
-        pos = self.__getVertexAtSlot(slot)
+        slot = self.__landscape.getEmptySlot()
+        pos = self.__landscape.getVertexAtSlot(slot)
         node.setCenter(pos)
         node.setSlot(slot)
         self.__currentSlot = slot
@@ -211,7 +196,7 @@ class GLWidget(QOpenGLWidget):
         node.dead.connect(self.__removeNode)
 
         self.__aliveNodes[pid] = node
-        self.__flagSlot(slot)
+        self.__landscape.flagSlot(slot)
 
         return pid
 
@@ -219,25 +204,7 @@ class GLWidget(QOpenGLWidget):
         node = self.__aliveNodes.pop(pid, None)
         if node:
             node.deleteLater()
-            self.__unflagSlot(node.slot())
-
-
-    def __flagSlot(self, slot: tuple[int, int]) -> bool:
-
-        try:
-            self.__slots[slot[0], slot[1]] = 1
-            return True
-        except IndexError:
-            return False
-
-
-    def __unflagSlot(self, slot: tuple[int, int]) -> bool:
-
-        try:
-            self.__slots[slot[0], slot[1]] = 0
-            return True
-        except IndexError:
-            return False
+            self.__landscape.unflagSlot(node.slot())
 
     def __drawNodes(self):
         nodes = list(self.__aliveNodes.values())
@@ -245,7 +212,7 @@ class GLWidget(QOpenGLWidget):
             node.draw()
 
     def __drawText(self):
-        rows, cols, _ = self.__landscape.shape
+        rows, cols, _ = self.__landscape.vertices()
 
         gridRect = (10, 15, 6, 20)  # x, y, w, h
         sgX = np.arange(gridRect[0], gridRect[0] + gridRect[2] + 1)
@@ -253,89 +220,11 @@ class GLWidget(QOpenGLWidget):
 
         for i in range(sgX.shape[0]):
             for j in range(sgY.shape[0]):
-                v1 = self.__landscape[int(sgX[i]), int(sgY[j])]
+                v1 = self.__landscape.vertices()[int(sgX[i]), int(sgY[j])]
                 glColor3f(self.__textColor.redF(), self.__textColor.greenF(), self.__textColor.blueF())
                 glRasterPos(v1[0], v1[1], v1[2])
                 for ch in "A":
                     glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, ord(ch))
-
-    def __drawLandscape(self):
-        rows, cols, _ = self.__landscape.shape
-
-        # --- PASS 1: transparent faces ---
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
-        for i in range(rows - 1):
-            glBegin(GL_TRIANGLE_STRIP)
-            for j in range(cols):
-                v1 = self.__landscape[i, j]
-                v2 = self.__landscape[i + 1, j]
-
-                glColor4f(self.__lineColor.redF(), self.__lineColor.greenF(), self.__lineColor.blueF(),
-                          0.3)  # RGBA, alpha = 0.3
-                glVertex3f(*v1)
-                glVertex3f(*v2)
-            glEnd()
-
-        # --- PASS 2: solid mesh lines ---
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
-        glLineWidth(1.5)
-        glColor4f(self.__lineColor.redF(), self.__lineColor.greenF(), self.__lineColor.blueF(), 1.0)  # solid lines
-        for i in range(rows - 1):
-            glBegin(GL_TRIANGLE_STRIP)
-            for j in range(cols):
-                v1 = self.__landscape[i, j]
-                v2 = self.__landscape[i + 1, j]
-                glVertex3f(*v1)
-                glVertex3f(*v2)
-            glEnd()
-
-        # Reset back to fill mode (for other objects like squares)
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
-
-    @staticmethod
-    def __createLandscape(size: int) -> np.ndarray:
-
-        a = 1.0
-        dc = 2e-5
-        f = 1 * np.pi
-
-        x = np.linspace(-size, size, size)
-        z = np.linspace(-size, size, size)
-        xx, zz = np.meshgrid(x, z)
-
-        # ds = xx ** 2 + zz ** 2
-        ds = x ** 2 + z ** 2
-        # decay = a * np.exp(-dc * ds)
-        # sigmoid = 1 / (1 + np.exp(-x))
-        curve = 2 * np.log(np.linspace(1, size, size))
-        # print(curve)
-        # cosinef = np.cos(f * zz)
-        y =  np.cos(f * z)
-        yy = np.full(xx.shape, y).T * curve
-        # yy =  cosinef
-
-        stack = np.dstack([xx, yy, zz])
-
-        return stack  # shape (N, N, 3)
-
-    def __updateLandscape(self):
-        size = self.__landscapeSize
-        i = self.__landscapeUpdateIndex % size
-        i = i if i > 0 else 0
-        X, V = radial_decay_waves(
-            X0=self.__baseLandscape.reshape((size * size, 3)),
-            t=float(self.__timesScale[i]),
-            waves=self.__waves,
-            origin=self.__getVertexAtSlot(self.__currentSlot),
-            decay=self.__noiseAmplitude,
-            mode="exp"
-        )
-        self.__landscapeUpdateIndex += 1
-        if self.__landscapeUpdateIndex >= size:
-            self.__landscapeUpdateIndex = 0
-            # self.__timesScale = np.flip(self.__timesScale)
-
-        self.__landscape = X.reshape((size, size, 3))
 
     def __saveCamera(self):
         arr = np.array([(self.__camera.location().x(), self.__camera.location().y(), self.__camera.location().z()),
@@ -347,46 +236,11 @@ class GLWidget(QOpenGLWidget):
 
     def __resetCamera(self):
         self.__camera.loadCamera("camera.csv")
-
-    def __deriveSubGridIndices(self, row: int, col: int) -> np.ndarray:
-        size = self.__landscapeSize
-
-        start = int(.5 * (size - row))
-        _x = np.arange(start, start + row)
-
-        start = int(.5 * (size - col))
-        _y = np.arange(start, start + col)
-        return np.dstack(np.meshgrid(_x, _y))
-
-    def __getEmptySlot(self) -> tuple[int, int] | None:
-        emptySlots = np.where(self.__slots == 0)
-        rows, cols = emptySlots[0], emptySlots[1]
-        if len(rows) == 0 or len(cols) == 0:
-            return None
-
-        rI = np.random.choice(len(rows))
-        rJ = np.random.choice(len(cols))
-        i, j = int(rows[rI]), int(cols[rJ])
-
-        return i, j
-
-    def __getVertexAtSlot(self, slot: tuple[int, int]) -> np.ndarray:
-        try:
-            idx = self.__slotGridIndex[slot[0], slot[1]]
-            vert = self.__landscape[idx[0], idx[1]]
-        except IndexError:
-            # if error, return midpoint
-            i = j = int(self.__landscapeSize / 2)
-            vert = self.__landscape[i, j]
-        except Exception:
-            vert = self.__landscape[0,0]
-
-        return vert
     # endregion
 
     # region setters
 
-    def setNoiseAmplitude(self, amp: float):
-        self.__noiseAmplitude = amp * 1e5
+    def applyNoise(self, amp: float):
+        self.__landscape.setNoiseAmplitude(amp * 1e5)
 
     # endregion
