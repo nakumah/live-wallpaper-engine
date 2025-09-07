@@ -9,6 +9,7 @@ from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from core.app_colors import appColors
 from core.helpers import radial_decay_waves
+from models.axes import Axes
 from models.camera import Camera
 from models.node import Node
 
@@ -46,23 +47,7 @@ class GLWidget(QOpenGLWidget):
         self.__camera.loadCamera("camera.csv")
         self.__mousePos: QVector2D = QVector2D(0, 0)
 
-        self.__axes = [
-            {
-                "text": "x",
-                "pos": [1, 0, 0],
-                "color": QColor(appColors.danger_rbg)
-            },
-            {
-                "text": "y",
-                "pos": [0, 1, 0],
-                "color": QColor(appColors.success_rbg)
-            },
-            {
-                "text": "z",
-                "pos": [0, 0, 1],
-                "color": QColor(appColors.warning_rbg)
-            },
-        ]
+        self.__axes = Axes()
 
         self.__waves = [
             # Longitudinal wave traveling along +Z, displacing along k (ripple)
@@ -176,6 +161,9 @@ class GLWidget(QOpenGLWidget):
         glutInit()
         glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB)
 
+        # prime the axis
+        self.__axes.initializeGL()
+
     def paintGL(self):
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
         glLoadIdentity()
@@ -185,7 +173,7 @@ class GLWidget(QOpenGLWidget):
             self.__camera.up().x(), self.__camera.up().y(), self.__camera.up().z(),
         )
 
-        # self.__drawAxes()
+        self.__axes.draw()
         # self.__drawText()
         self.__drawLandscape()
         self.__drawNodes()
@@ -250,25 +238,6 @@ class GLWidget(QOpenGLWidget):
             return True
         except IndexError:
             return False
-
-
-    def __drawAxes(self):
-        for axis in self.__axes:
-
-            # draw line
-            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
-            glLineWidth(1.5)
-            glColor4f(axis["color"].redF(), axis["color"].greenF(), axis["color"].blueF(), 1.0)
-
-            glBegin(GL_LINES)
-            glVertex3f(0.0, 0.0, 0.0)
-            glVertex3f(*axis["pos"])
-            glEnd()
-
-            glColor3f(axis["color"].redF(), axis["color"].greenF(), axis["color"].blueF())
-            glRasterPos(*axis["pos"])
-            for ch in axis["text"]:
-                glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, ord(ch))
 
     def __drawNodes(self):
         nodes = list(self.__aliveNodes.values())
