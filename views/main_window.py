@@ -15,7 +15,7 @@ class MainWindow(QMainWindow):
         self.resize(800, 600)
 
 
-        self.setWindowFlag(Qt.FramelessWindowHint | Qt.Window)
+        # self.setWindowFlag(Qt.FramelessWindowHint | Qt.Window)
 
 
     def keyPressEvent(self, event, /):

@@ -179,7 +179,7 @@ class GLWidget(QOpenGLWidget):
         if pid in self.__aliveNodes.keys():
             node = self.__aliveNodes[pid]
             node.heal()
-            self.__currentSlot = node.slot()
+            self.__landscape.setCurrentSlot(node.slot())
             return pid
 
         node = Node(pid)
@@ -188,7 +188,7 @@ class GLWidget(QOpenGLWidget):
         pos = self.__landscape.getVertexAtSlot(slot)
         node.setCenter(pos)
         node.setSlot(slot)
-        self.__currentSlot = slot
+        self.__landscape.setCurrentSlot(slot)
 
         node.dead.connect(self.__removeNode)
 
@@ -206,7 +206,7 @@ class GLWidget(QOpenGLWidget):
     def __drawNodes(self):
         nodes = list(self.__aliveNodes.values())
         for node in nodes:
-            node.draw()
+            node.draw(self.__landscape.shader)
 
     def __drawText(self):
         rows, cols, _ = self.__landscape.vertices()
@@ -238,6 +238,6 @@ class GLWidget(QOpenGLWidget):
     # region setters
 
     def applyNoise(self, amp: float):
-        self.__landscape.setNoiseAmplitude(amp * 1e5)
+        self.__landscape.setNoiseAmplitude(amp)
 
     # endregion

@@ -1,3 +1,5 @@
+from enum import IntEnum
+
 import numpy as np
 from OpenGL.GL import *
 from OpenGL.GLUT import (GLUT_BITMAP_HELVETICA_18)
@@ -7,36 +9,82 @@ from PySide6.QtGui import QColor
 
 from core.app_colors import appColors
 from models.camera import Camera
+from models.structures import WaveDecay, RenderMode
 
 VERTEX_SHADER = """
 #version 330 core
 
 layout(location = 0) in vec3 position;
+
+// MVP matrix
 uniform mat4 u_mvp;
 
-void main()
+// wave parameters
+uniform int u_waveDecayMode;          // 1 = exponential, else inverse
+uniform vec3 u_waveOrigin;            // wave center
+uniform float u_waveFrequency;        // scalar radial frequency
+uniform float u_waveAmplitude;        // initial amplitude
+uniform float u_waveTimeStep;         // evolving time parameter
+uniform float u_wavePhase;            // phase shift
+uniform float u_waveDecayConstant;    // decay constant
+
+// compute the decay factor over a distance
+float decayAmplitude(float waveAmplitude, float distance, float decayConstant, int decayMode)
 {
-    gl_Position = u_mvp * vec4(position, 1.0);
+    if (decayMode == 1) {
+        // exponential decay
+        return waveAmplitude * exp(-decayConstant * distance);
+    } else {
+        // inverse decay
+        return waveAmplitude / (1.0 + decayConstant * distance);
+    }
 }
 
-"""
+void main()
+{   
+    // radial distance vector
+    vec3 r_vec = position - u_waveOrigin;
+    float r = length(r_vec);
 
+    // normalize to direction
+    vec3 r_hat = (r > 0.0) ? (r_vec / r) : vec3(0.0);
+
+    // decayed amplitude
+    float amp = decayAmplitude(u_waveAmplitude, r, u_waveDecayConstant, u_waveDecayMode);
+
+    // oscillation
+    float theta = r * u_waveFrequency - u_waveTimeStep + u_wavePhase;
+    float wave = amp * sin(theta);
+
+    // displace along radial direction
+    vec3 displaced = position + wave * r_hat;
+
+    gl_Position = u_mvp * vec4(displaced, 1.0);
+}
+"""
 
 FRAGMENT_SHADER = """
 #version 330 core
 
 out vec4 FragColor;
 
+uniform vec4 u_faceColor;
+uniform vec4 u_edgeColor;
+uniform int u_renderMode; // 0 = face, 1 = edge
+
 void main()
 {
-    FragColor = vec4(1.0, 1.0, 1.0, 1.0); // white wireframe
+     if (u_renderMode == 0) {
+        FragColor = u_faceColor;
+    } else {
+        FragColor = u_edgeColor;
+    }
 }
 
 """
 
 
 class Landscape(QObject):
-
     ready = Signal()
 
     def __init__(self, parent=None):
@@ -44,25 +92,33 @@ class Landscape(QObject):
 
         self.__noiseAmplitude: float = 1.0
         self.__faceColor = QColor(appColors.light_tint_rbg)
-        self.__lineColor = QColor(appColors.light_shade_rbg)
+        self.__edgeColor = QColor(appColors.light_shade_rbg)
         self.__landscapeSize = 50
         self.__landscapeScale = 50
         self.__vertices: np.ndarray = self.__createLandscapeVertices(self.__landscapeSize, self.__landscapeScale)
         self.__faces: np.ndarray = self.__createLandscapeFaces(self.__vertices)
         self.__landscapeUpdateIndex = 0
 
-        self.__slotGridIndex = self.__deriveSubGridIndices(30, 30)
+        self.__slotGridIndex = self.__deriveSubGridIndices(40, 40)
         self.__slots = np.zeros((self.__slotGridIndex.shape[0], self.__slotGridIndex.shape[1]))
         self.__currentSlot = (0, 0)
 
         self.__waves = [
             # Longitudinal wave traveling along +Z, displacing along k (ripple)
-            {'A': 0.3, 'k': [0, 0, 2 * np.pi / 8], 'omega': 5.0, 'phi': 0.0, 'dir': None},
+            {'A': 0.3, 'k': [0, 0, 2 * np.pi / 8], 'omega': 5.0, 'phi': 0.0, 'dir': None, "decay": 0.2},
             # Transverse wave traveling along +X, displacing along +Y (flag-like)
-            {'A': 0.8, 'k': [2 * np.pi / 12, 0, 0], 'omega': 8.0, 'phi': 0.5, 'dir': [0, 1, 0]},
+            {'A': 0.8, 'k': [2 * np.pi / 12, 0, 0], 'omega': 8.0, 'phi': 0.5, 'dir': [0, 1, 0], "decay": 0.2},
         ]
 
         self.__timeStep = 1.0
+
+        self.u_waveDecayMode = WaveDecay.INVERSE
+        self.u_waveFrequency = 8.0
+        self.u_waveOrigin = np.zeros(3)
+        self.u_waveAmplitude = 3
+        self.u_waveTimeStep = 1.0
+        self.u_wavePhase = 0.0
+        self.u_waveDecayConstant = 0.2
 
         self.shader = None
         self.VAO = None
@@ -102,25 +158,53 @@ class Landscape(QObject):
     def draw(self, camera: Camera):
         glUseProgram(self.shader)
 
+        # bind uniforms
+        u_waveDecayMode = glGetUniformLocation(self.shader, "u_waveDecayMode")
+        glUniform1i(u_waveDecayMode, self.u_waveDecayMode)
+
+        u_waveFrequency = glGetUniformLocation(self.shader, "u_waveFrequency")
+        glUniform1f(u_waveFrequency, self.u_waveFrequency)
+
+        u_waveOrigin = glGetUniformLocation(self.shader, "u_waveOrigin")
+        glUniform3f(u_waveOrigin, *self.u_waveOrigin)
+
+        u_waveAmplitude = glGetUniformLocation(self.shader, "u_waveAmplitude")
+        glUniform1f(u_waveAmplitude, self.u_waveAmplitude + self.__noiseAmplitude)
+
+        u_waveTimeStep = glGetUniformLocation(self.shader, "u_waveTimeStep")
+        glUniform1f(u_waveTimeStep, self.u_waveTimeStep)
+
+        u_wavePhase = glGetUniformLocation(self.shader, "u_wavePhase")
+        glUniform1f(u_wavePhase, self.u_wavePhase)
+
+        u_waveDecayConstant = glGetUniformLocation(self.shader, "u_waveDecayConstant")
+        glUniform1f(u_waveDecayConstant, self.u_waveDecayConstant)
+
         # camera
         mvp = camera.MVP_matrix().data()
         u_mvp = glGetUniformLocation(self.shader, "u_mvp")
         glUniformMatrix4fv(u_mvp, 1, GL_FALSE, mvp)
 
-        # Wireframe mode
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
-        glDisable(GL_CULL_FACE)
-        glLineWidth(1)
-
-        # Draw
+        # bind buffers
         glBindVertexArray(self.VAO)
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.EBO)
+
+        # Draw Faces
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
+        glUniform1i(glGetUniformLocation(self.shader, "u_renderMode"), RenderMode.FACES)
+        glUniform4f(glGetUniformLocation(self.shader, "u_faceColor"), *self.glFaceColor())
         glDrawElements(GL_TRIANGLES, self.__faces.size, GL_UNSIGNED_INT, None)
+
+        # Wireframe mode
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE)
+        glUniform1i(glGetUniformLocation(self.shader, "u_renderMode"), RenderMode.EDGES)
+        glUniform4f(glGetUniformLocation(self.shader, "u_edgeColor"), *self.glEdgeColor())
+        glDrawElements(GL_TRIANGLES, self.__faces.size, GL_UNSIGNED_INT, None)
+
         glBindVertexArray(0)
 
         # Reset polygon mode
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL)
-
 
     # endregion
 
@@ -135,7 +219,6 @@ class Landscape(QObject):
         start = int(.5 * (size - col))
         _y = np.arange(start, start + col)
         return np.dstack(np.meshgrid(_x, _y))
-
 
     def __createLandscapeFaces(self, vertices: np.ndarray) -> np.ndarray:
         assert vertices.ndim == 3
@@ -154,7 +237,7 @@ class Landscape(QObject):
                 # Face 1: (i,j), (i+1,j), (i+1,j+1)
                 # Face 2: (i,j), (i+1,j+1), (i,j+1)
                 arr.append([v1, v2, v3])
-                arr.append([v1, v3, v4])
+                arr.append([v3, v2, v4])
 
         faces = np.array(arr, dtype=np.float32)
         return faces
@@ -166,7 +249,7 @@ class Landscape(QObject):
         z = np.linspace(-scale, scale, size)
         xx, zz = np.meshgrid(x, z)
         curve = 2 * np.log1p(np.linspace(1, scale, size))
-        y =  np.cos(f * z)
+        y = np.cos(f * z)
         yy = np.full(xx.shape, y).T * curve
 
         stack = np.dstack([xx, yy, zz])
@@ -186,6 +269,7 @@ class Landscape(QObject):
             return True
         except IndexError:
             return False
+
     # endregion
 
     # region getters
@@ -211,7 +295,8 @@ class Landscape(QObject):
             i = j = int(self.__landscapeSize / 2)
             vert = self.__vertices[i, j]
         except Exception:
-            vert = self.__vertices[0, 0]
+            # otherwise resolve center
+            vert = np.zeros(3)
 
         return vert
 
@@ -224,13 +309,34 @@ class Landscape(QObject):
     def glFaces(self) -> np.ndarray:
         return self.__faces.flatten().astype(np.uint32)
 
+    def glFaceColor(self) -> np.ndarray:
+        return np.array([
+            self.__faceColor.redF(),
+            self.__faceColor.greenF(),
+            self.__faceColor.blueF(),
+            self.__faceColor.alphaF(),
+        ])
+
+    def glEdgeColor(self) -> np.ndarray:
+        return np.array([
+            self.__edgeColor.redF(),
+            self.__edgeColor.greenF(),
+            self.__edgeColor.blueF(),
+            self.__edgeColor.alphaF(),
+        ])
+
     # endregion
 
     # region setters
 
     def setTimeStep(self, timeStep: float) -> None:
         self.__timeStep = timeStep
+        self.u_waveTimeStep = timeStep
 
     def setNoiseAmplitude(self, amp: float) -> None:
         self.__noiseAmplitude = amp
+
+    def setCurrentSlot(self, slot: tuple[int, int]) -> None:
+        self.__currentSlot = slot
+        self.u_waveOrigin = self.getVertexAtSlot(slot)
     # endregion
