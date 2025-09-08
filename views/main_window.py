@@ -15,11 +15,12 @@ class MainWindow(QMainWindow):
         self.resize(800, 600)
 
 
-        # self.setWindowFlag(Qt.FramelessWindowHint | Qt.Window)
+        self.setWindowFlag(Qt.FramelessWindowHint | Qt.Window)
+        self.setWindowState(Qt.WindowState.WindowMaximized)
 
 
     def keyPressEvent(self, event, /):
-        pid = self.glWidget.addNode(str(event.key()))
+        self.glWidget.addNode(str(event.key()))
 
     def keyReleaseEvent(self, event, /):
         return super().keyReleaseEvent(event)

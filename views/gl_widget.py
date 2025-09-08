@@ -59,76 +59,77 @@ class GLWidget(QOpenGLWidget):
 
     # endregion
 
-    # region override
+    # region camera interactions
 
-    def mousePressEvent(self, event):
-        self.__mousePos = QVector2D(event.localPos())
-
-    def mouseReleaseEvent(self, event, /):
-        self.__mousePos = QVector2D(event.localPos())
-
-    def mouseDoubleClickEvent(self, event, /):
-        if event.buttons() == Qt.MouseButton.LeftButton:
-            self.__resetCamera()
-        else:
-            self.__saveCamera()
-        return super().mouseDoubleClickEvent(event)
-
-    def mouseMoveEvent(self, event):
-        # if not self.__mousePos:
-        #     return
-
-        pos = QVector2D(event.localPos())
-        diff = pos - self.__mousePos
-        focusVector = self.__camera.location() - self.__camera.focusPoint()
-        up = self.__camera.up().normalized()
-        right = QVector3D.crossProduct(self.__camera.up(), focusVector)
-
-        if event.buttons() == Qt.MouseButton.LeftButton:
-            matrix = QMatrix4x4()
-            matrix.rotate(-diff.x(), up)
-            matrix.rotate(-diff.y(), right)
-
-            newFocusVector = matrix.map(focusVector)
-            newCameraPos = newFocusVector + self.__camera.focusPoint()
-
-            self.__camera.setLocation(newCameraPos)
-            self.__camera.setUp(matrix.mapVector(up))
-
-            dt = QVector3D.dotProduct(self.__camera.up(), newFocusVector)
-            v = QVector3D(self.__camera.up())
-            v.setX(v.x() * dt)
-            v.setY(v.y() * dt)
-            v.setZ(v.z() * dt)
-            self.__camera.setUp(self.__camera.up() - (v * self.__camera.up()).normalized())
-
-        if event.buttons() == Qt.MouseButton.RightButton:
-            pdr = QVector3D(right)
-            pdr.setX(-diff.x() / self.width() * right.x())
-            pdr.setY(-diff.x() / self.width() * right.y())
-            pdr.setZ(-diff.x() / self.width() * right.z())
-
-            pdu = QVector3D(up)
-            pdu.setX(-diff.y() / self.height() * up.x())
-            pdu.setY(-diff.y() / self.height() * up.y())
-            pdu.setZ(-diff.y() / self.height() * up.z())
-            panDelta = pdr + pdu
-
-            self.__camera.setLocation(self.__camera.location() + panDelta)
-            self.__camera.setFocusPoint(self.__camera.focusPoint() + panDelta)
-
-        self.__mousePos = QVector2D(event.localPos())
-
-    def wheelEvent(self, event):
-        delta = event.angleDelta().y()
-        focusVector = self.__camera.location() - self.__camera.focusPoint()
-        mul = -delta / 1000.0
-
-        loc = QVector3D(self.__camera.location())
-        loc.setX(mul * focusVector.x() + loc.x())
-        loc.setY(mul * focusVector.y() + loc.y())
-        loc.setZ(mul * focusVector.z() + loc.z())
-        self.__camera.setLocation(loc)
+    # def mousePressEvent(self, event):
+    #     self.__mousePos = QVector2D(event.localPos())
+    #
+    # def mouseReleaseEvent(self, event, /):
+    #     self.__mousePos = QVector2D(event.localPos())
+    #
+    # def mouseDoubleClickEvent(self, event, /):
+    #     if event.buttons() == Qt.MouseButton.LeftButton:
+    #         self.__resetCamera()
+    #     else:
+    #         self.__saveCamera()
+    #     return super().mouseDoubleClickEvent(event)
+    #
+    # def mouseMoveEvent(self, event):
+    #     # if not self.__mousePos:
+    #     #     return
+    #
+    #     pos = QVector2D(event.localPos())
+    #     diff = pos - self.__mousePos
+    #     focusVector = self.__camera.location() - self.__camera.focusPoint()
+    #     up = self.__camera.up().normalized()
+    #     right = QVector3D.crossProduct(self.__camera.up(), focusVector)
+    #
+    #     if event.buttons() == Qt.MouseButton.LeftButton:
+    #         matrix = QMatrix4x4()
+    #         matrix.rotate(-diff.x(), up)
+    #         matrix.rotate(-diff.y(), right)
+    #
+    #         newFocusVector = matrix.map(focusVector)
+    #         newCameraPos = newFocusVector + self.__camera.focusPoint()
+    #
+    #         self.__camera.setLocation(newCameraPos)
+    #         self.__camera.setUp(matrix.mapVector(up))
+    #
+    #         dt = QVector3D.dotProduct(self.__camera.up(), newFocusVector)
+    #         v = QVector3D(self.__camera.up())
+    #         v.setX(v.x() * dt)
+    #         v.setY(v.y() * dt)
+    #         v.setZ(v.z() * dt)
+    #         self.__camera.setUp(self.__camera.up() - (v * self.__camera.up()).normalized())
+    #
+    #     if event.buttons() == Qt.MouseButton.RightButton:
+    #         pdr = QVector3D(right)
+    #         pdr.setX(-diff.x() / self.width() * right.x())
+    #         pdr.setY(-diff.x() / self.width() * right.y())
+    #         pdr.setZ(-diff.x() / self.width() * right.z())
+    #
+    #         pdu = QVector3D(up)
+    #         pdu.setX(-diff.y() / self.height() * up.x())
+    #         pdu.setY(-diff.y() / self.height() * up.y())
+    #         pdu.setZ(-diff.y() / self.height() * up.z())
+    #         panDelta = pdr + pdu
+    #
+    #         self.__camera.setLocation(self.__camera.location() + panDelta)
+    #         self.__camera.setFocusPoint(self.__camera.focusPoint() + panDelta)
+    #
+    #     self.__mousePos = QVector2D(event.localPos())
+    #
+    # def wheelEvent(self, event):
+    #     delta = event.angleDelta().y()
+    #     focusVector = self.__camera.location() - self.__camera.focusPoint()
+    #     mul = -delta / 1000.0
+    #
+    #     loc = QVector3D(self.__camera.location())
+    #     loc.setX(mul * focusVector.x() + loc.x())
+    #     loc.setY(mul * focusVector.y() + loc.y())
+    #     loc.setZ(mul * focusVector.z() + loc.z())
+    #     self.__camera.setLocation(loc)
+    #
     # endregion
 
     # region openGL
@@ -158,8 +159,7 @@ class GLWidget(QOpenGLWidget):
             self.__camera.up().x(), self.__camera.up().y(), self.__camera.up().z(),
         )
 
-        # self.__drawText()
-        self.__axes.draw(self.__camera)
+        # self.__axes.draw(self.__camera)
         self.__landscape.draw(self.__camera)
         self.__drawNodes()
 

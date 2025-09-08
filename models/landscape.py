@@ -1,5 +1,3 @@
-from enum import IntEnum
-
 import numpy as np
 from OpenGL.GL import *
 from OpenGL.GLUT import (GLUT_BITMAP_HELVETICA_18)
@@ -91,8 +89,8 @@ class Landscape(QObject):
         super(Landscape, self).__init__(parent)
 
         self.__noiseAmplitude: float = 1.0
-        self.__faceColor = QColor(appColors.light_tint_rbg)
-        self.__edgeColor = QColor(appColors.light_shade_rbg)
+        self.__faceColor = QColor(appColors.dark_tint_rbg)
+        self.__edgeColor = QColor(appColors.dark_rbg)
         self.__landscapeSize = 50
         self.__landscapeScale = 50
         self.__vertices: np.ndarray = self.__createLandscapeVertices(self.__landscapeSize, self.__landscapeScale)
@@ -163,13 +161,13 @@ class Landscape(QObject):
         glUniform1i(u_waveDecayMode, self.u_waveDecayMode)
 
         u_waveFrequency = glGetUniformLocation(self.shader, "u_waveFrequency")
-        glUniform1f(u_waveFrequency, self.u_waveFrequency)
+        glUniform1f(u_waveFrequency, self.u_waveFrequency + self.__noiseAmplitude)
 
         u_waveOrigin = glGetUniformLocation(self.shader, "u_waveOrigin")
         glUniform3f(u_waveOrigin, *self.u_waveOrigin)
 
         u_waveAmplitude = glGetUniformLocation(self.shader, "u_waveAmplitude")
-        glUniform1f(u_waveAmplitude, self.u_waveAmplitude + self.__noiseAmplitude)
+        glUniform1f(u_waveAmplitude, self.u_waveAmplitude)
 
         u_waveTimeStep = glGetUniformLocation(self.shader, "u_waveTimeStep")
         glUniform1f(u_waveTimeStep, self.u_waveTimeStep)
