@@ -7,3 +7,7 @@ PySide6
 pynput
 sounddevice
 freetype-py
+
+sphinx
+sphinx-rtd-theme
+myst-parser

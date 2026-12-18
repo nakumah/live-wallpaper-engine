@@ -2,8 +2,6 @@ import numpy as np
 import time
 from OpenGL.GL import *
 from OpenGL.GLU import *
-from OpenGL.GLUT import (glutBitmapCharacter, GLUT_BITMAP_HELVETICA_18, glutInit, glutInitDisplayMode, GLUT_DOUBLE,
-                         GLUT_RGB)
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtGui import QColor, QVector3D, QMatrix4x4, QVector2D
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
@@ -141,10 +139,6 @@ class GLWidget(QOpenGLWidget):
         # Enable blending for transparency
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
-
-        # prime text rendering
-        glutInit()
-        glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB)
 
         # prime the axis
         self.__axes.initializeGL()
