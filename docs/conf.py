@@ -20,6 +20,27 @@ extensions = [
     'myst_parser',
 ]
 
+# Mock imports for platform-specific libraries that aren't available in CI
+# These modules require Windows/GUI/audio libraries not available in GitHub Actions
+autodoc_mock_imports = [
+    'PySide6',
+    'PySide6.QtWidgets',
+    'PySide6.QtCore',
+    'PySide6.QtGui',
+    'PySide6.QtOpenGLWidgets',
+    'PyOpenGL',
+    'PyOpenGL.GL',
+    'PyOpenGL.GLU',
+    'OpenGL',
+    'OpenGL.GL',
+    'OpenGL.GLU',
+    'pynput',
+    'pynput.keyboard',
+    'sounddevice',
+    'numpy',
+    'pandas',
+]
+
 # Napoleon settings for Google-style docstrings
 napoleon_google_docstring = True
 napoleon_numpy_docstring = False
