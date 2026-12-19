@@ -1,0 +1,706 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Setup" href="setup.html"><link rel="prev" title="Configuration" href="../user_guide/configuration.html">
+
+    <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
+        <title>Architecture - ActiveWallpaper Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #07293E;
+  --color-brand-content: #2587B2;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #2587B2;
+  --color-brand-content: #55A0D6;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #2587B2;
+  --color-brand-content: #55A0D6;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">ActiveWallpaper Documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">ActiveWallpaper Documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/configuration.html">Configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setup.html">Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="extending.html">Extending</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/core.html">Core</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/models.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/views.html">Views</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/controllers.html">Controllers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/developer_guide/architecture.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="architecture">
+<h1>Architecture<a class="headerlink" href="#architecture" title="Link to this heading">¶</a></h1>
+<p>This guide explains the architecture and design of ActiveWallpaper.</p>
+<section id="system-overview">
+<h2>System Overview<a class="headerlink" href="#system-overview" title="Link to this heading">¶</a></h2>
+<p>ActiveWallpaper follows a <strong>Model-View-Controller (MVC)</strong> architecture pattern:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>┌─────────────────────────────────────────────┐
+│          Main Application (main.py)         │
+└────────────────┬────────────────────────────┘
+                 │
+      ┌──────────┴──────────┐
+      │                     │
+ ┌────▼────┐          ┌────▼─────┐
+ │  View   │          │Controller │
+ │ (GUI)   │          │ (Logic)   │
+ └────┬────┘          └────┬──────┘
+      │                    │
+      ├─────────┬──────────┤
+      │         │          │
+ ┌────▼──┐ ┌───▼──┐ ┌─────▼────┐
+ │Models │ │Core  │ │Threading │
+ └───────┘ └──────┘ └──────────┘
+</pre></div>
+</div>
+</section>
+<section id="component-breakdown">
+<h2>Component Breakdown<a class="headerlink" href="#component-breakdown" title="Link to this heading">¶</a></h2>
+<p><strong>View Layer</strong> (<code class="docutils literal notranslate"><span class="pre">views/</span></code>)</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">main_window.py</span></code> - Main application window</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gl_widget.py</span></code> - OpenGL rendering surface</p></li>
+</ul>
+<p><strong>Controller Layer</strong> (<code class="docutils literal notranslate"><span class="pre">controllers/</span></code>)</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">main_window_controller.py</span></code> - Application logic and event handling</p></li>
+</ul>
+<p><strong>Model Layer</strong> (<code class="docutils literal notranslate"><span class="pre">models/</span></code>)</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">landscape.py</span></code> - 3D landscape data and animations</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">node.py</span></code> - Interactive node representation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">camera.py</span></code> - Camera positioning and control</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axes.py</span></code> - 3D coordinate axes rendering</p></li>
+</ul>
+<p><strong>Core Utilities</strong> (<code class="docutils literal notranslate"><span class="pre">core/</span></code>)</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">key_logger.py</span></code> - Keyboard input handling</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sound_listener.py</span></code> - Audio input processing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app_colors.py</span></code> - Color scheme definitions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">db_manager.py</span></code> - Database operations (WIP)</p></li>
+</ul>
+</section>
+<section id="data-flow">
+<h2>Data Flow<a class="headerlink" href="#data-flow" title="Link to this heading">¶</a></h2>
+<section id="user-input-flow">
+<h3>User Input Flow<a class="headerlink" href="#user-input-flow" title="Link to this heading">¶</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>User Input
+    │
+    ├─► Keyboard Event
+    │      │
+    │      └─► KeyLoggerWorker (Thread)
+    │             │
+    │             └─► Signal: keyReleased
+    │                   │
+    │                   └─► MainWindowController.handleLoggerKeyPressed()
+    │                        │
+    │                        └─► GLWidget.addNode()
+    │
+    └─► Audio Input
+           │
+           └─► SoundListener (Thread)
+                │
+                └─► Signal: ampReady
+                   │
+                   └─► MainWindowController.handleListenerReady()
+                        │
+                        └─► GLWidget.applyNoise()
+</pre></div>
+</div>
+</section>
+<section id="rendering-flow">
+<h3>Rendering Flow<a class="headerlink" href="#rendering-flow" title="Link to this heading">¶</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Timer (60 FPS)
+    │
+    └─► GLWidget.__handleFrameTimer()
+        │
+        ├─► Landscape.setTimeStep()
+        ├─► Update Node positions
+        ├─► Update Node health
+        │
+        └─► GLWidget.update() (triggers repaint)
+            │
+            └─► GLWidget.paintGL()
+                │
+                ├─► glClear()
+                ├─► gluLookAt() (camera setup)
+                │
+                ├─► Landscape.draw()
+                ├─► Nodes drawing
+                │
+                └─► Swap buffers (display)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="threading-model">
+<h2>Threading Model<a class="headerlink" href="#threading-model" title="Link to this heading">¶</a></h2>
+<p>ActiveWallpaper uses multi-threading for responsive UI:</p>
+<dl class="simple">
+<dt><strong>Main Thread</strong></dt><dd><ul class="simple">
+<li><p>GUI rendering (OpenGL)</p></li>
+<li><p>Event loop processing</p></li>
+<li><p>Window management</p></li>
+</ul>
+</dd>
+<dt><strong>KeyLogger Thread</strong></dt><dd><ul class="simple">
+<li><p>Monitors keyboard input</p></li>
+<li><p>Emits signals to main thread</p></li>
+<li><p>Non-blocking input handling</p></li>
+</ul>
+</dd>
+<dt><strong>SoundListener Thread</strong></dt><dd><ul class="simple">
+<li><p>Processes audio stream</p></li>
+<li><p>Calculates amplitude</p></li>
+<li><p>Emits signals at regular intervals</p></li>
+</ul>
+</dd>
+</dl>
+<p><strong>Thread Synchronization</strong></p>
+<p>All worker threads communicate with the main thread via Qt signals:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In KeyLoggerWorker</span>
+<span class="n">keyReleased</span> <span class="o">=</span> <span class="n">Signal</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>  <span class="c1"># Thread-safe signal</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">onKeyRelease</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">keyReleased</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>  <span class="c1"># Signal to main thread</span>
+
+<span class="c1"># In MainWindowController</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">__configure</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">keyLogger</span><span class="o">.</span><span class="n">keyReleased</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">handleLoggerKeyPressed</span>
+    <span class="p">)</span>  <span class="c1"># Main thread processes signal</span>
+</pre></div>
+</div>
+<p><strong>Thread Safety Notes</strong></p>
+<ul class="simple">
+<li><p>Never call Qt/OpenGL directly from worker threads</p></li>
+<li><p>Use signals for thread communication</p></li>
+<li><p>Use locks/mutexes when accessing shared data</p></li>
+<li><p>Keep worker threads lightweight</p></li>
+</ul>
+</section>
+<section id="graphics-pipeline">
+<h2>Graphics Pipeline<a class="headerlink" href="#graphics-pipeline" title="Link to this heading">¶</a></h2>
+<section id="opengl-rendering">
+<h3>OpenGL Rendering<a class="headerlink" href="#opengl-rendering" title="Link to this heading">¶</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Initialize Context (initializeGL)
+    │
+    ├─► Set clear color
+    ├─► Enable depth testing
+    ├─► Enable blending
+    │
+    └─► Initialize models (Landscape, Axes)
+        │
+        └─► Load shaders
+            └─► Compile GPU code
+</pre></div>
+</div>
+</section>
+<section id="frame-rendering-paintgl">
+<h3>Frame Rendering (paintGL)<a class="headerlink" href="#frame-rendering-paintgl" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">glClear</span><span class="p">()</span>              <span class="c1"># Clear color and depth buffers</span>
+<span class="n">glLoadIdentity</span><span class="p">()</span>       <span class="c1"># Reset transformation matrix</span>
+<span class="n">gluLookAt</span><span class="p">()</span>            <span class="c1"># Set camera view</span>
+
+<span class="n">landscape</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>       <span class="c1"># Draw 3D landscape</span>
+<span class="n">nodes</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>           <span class="c1"># Draw interactive nodes</span>
+<span class="n">axes</span><span class="o">.</span><span class="n">draw</span><span class="p">()</span>            <span class="c1"># Draw coordinate system (if enabled)</span>
+
+<span class="c1"># OpenGL automatically swaps buffers</span>
+</pre></div>
+</div>
+<p><strong>Key OpenGL Concepts</strong></p>
+<ul class="simple">
+<li><p><strong>Vertex Buffer Objects (VBO)</strong>: GPU memory for geometry</p></li>
+<li><p><strong>Shaders</strong>: GPU programs for per-vertex/pixel operations</p></li>
+<li><p><strong>Matrices</strong>: Transformation matrices for 3D projection</p></li>
+<li><p><strong>Blending</strong>: Alpha transparency support</p></li>
+</ul>
+</section>
+</section>
+<section id="camera-system">
+<h2>Camera System<a class="headerlink" href="#camera-system" title="Link to this heading">¶</a></h2>
+<section id="camera-control">
+<h3>Camera Control<a class="headerlink" href="#camera-control" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Camera</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">location</span> <span class="o">=</span> <span class="n">QVector3D</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>      <span class="c1"># Camera position</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">focusPoint</span> <span class="o">=</span> <span class="n">QVector3D</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>    <span class="c1"># Look-at point</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">up</span> <span class="o">=</span> <span class="n">QVector3D</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>            <span class="c1"># Up direction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">aspectRatio</span> <span class="o">=</span> <span class="n">width</span> <span class="o">/</span> <span class="n">height</span>
+</pre></div>
+</div>
+<p>The camera uses these parameters for the view matrix:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gluLookAt</span><span class="p">(</span>
+    <span class="n">camera</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">x</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">y</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">z</span><span class="p">(),</span>
+    <span class="n">camera</span><span class="o">.</span><span class="n">focusPoint</span><span class="o">.</span><span class="n">x</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">focusPoint</span><span class="o">.</span><span class="n">y</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">focusPoint</span><span class="o">.</span><span class="n">z</span><span class="p">(),</span>
+    <span class="n">camera</span><span class="o">.</span><span class="n">up</span><span class="o">.</span><span class="n">x</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">up</span><span class="o">.</span><span class="n">y</span><span class="p">(),</span> <span class="n">camera</span><span class="o">.</span><span class="n">up</span><span class="o">.</span><span class="n">z</span><span class="p">()</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="landscape-system">
+<h2>Landscape System<a class="headerlink" href="#landscape-system" title="Link to this heading">¶</a></h2>
+<section id="landscape-representation">
+<h3>Landscape Representation<a class="headerlink" href="#landscape-representation" title="Link to this heading">¶</a></h3>
+<p>The landscape is a 3D grid/mesh that:</p>
+<ul class="simple">
+<li><p>Deforms in response to events (keyboard, audio)</p></li>
+<li><p>Animates smoothly over time</p></li>
+<li><p>Uses time-stepping for physics simulation</p></li>
+<li><p>Stores vertices and indices for efficient rendering</p></li>
+</ul>
+<p><strong>Key Methods</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">setTimeStep(t)</span></code> - Update animation based on elapsed time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">draw(camera)</span></code> - Render the landscape</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getVertexAtSlot(slot)</span></code> - Get position for node placement</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getEmptySlot()</span></code> - Find unused landscape position</p></li>
+</ul>
+</section>
+</section>
+<section id="node-system">
+<h2>Node System<a class="headerlink" href="#node-system" title="Link to this heading">¶</a></h2>
+<section id="node-lifecycle">
+<h3>Node Lifecycle<a class="headerlink" href="#node-lifecycle" title="Link to this heading">¶</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>User presses key
+    │
+    └─► GLWidget.addNode(key)
+        │
+        ├─► Check if node already exists
+        │   ├─ Yes: Heal existing node
+        │   └─ No: Create new node
+        │
+        ├─► Position node on landscape
+        ├─► Start fade-out timer
+        │
+        └─► Emit signal when done
+</pre></div>
+</div>
+<p><strong>Node States</strong></p>
+<ul class="simple">
+<li><p><strong>Active</strong>: Visible on screen, fading out</p></li>
+<li><p><strong>Injured</strong>: Temporarily inactive</p></li>
+<li><p><strong>Dead</strong>: Removed from rendering</p></li>
+</ul>
+<p><strong>Signal System</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">:</span>
+    <span class="n">dead</span> <span class="o">=</span> <span class="n">Signal</span><span class="p">()</span>  <span class="c1"># Emitted when node lifetime ends</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">hurt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Increase damage</span>
+        <span class="c1"># May eventually emit dead signal</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-system">
+<h2>Configuration System<a class="headerlink" href="#configuration-system" title="Link to this heading">¶</a></h2>
+<section id="color-management">
+<h3>Color Management<a class="headerlink" href="#color-management" title="Link to this heading">¶</a></h3>
+<p>Centralized in <code class="docutils literal notranslate"><span class="pre">core/app_colors.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">appColors</span> <span class="o">=</span> <span class="n">AppColors</span><span class="p">()</span>
+<span class="n">color</span> <span class="o">=</span> <span class="n">QColor</span><span class="p">(</span><span class="n">appColors</span><span class="o">.</span><span class="n">dark_rbg</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This allows easy theme switching and consistent color usage.</p>
+</section>
+</section>
+<section id="performance-considerations">
+<h2>Performance Considerations<a class="headerlink" href="#performance-considerations" title="Link to this heading">¶</a></h2>
+<section id="optimization-techniques">
+<h3>Optimization Techniques<a class="headerlink" href="#optimization-techniques" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>GPU Acceleration</strong>
+- Offload geometry processing to GPU
+- Use vertex shaders for animations
+- Batch rendering calls</p></li>
+<li><p><strong>Memory Management</strong>
+- Reuse buffers where possible
+- Limit node count with aging
+- Stream audio efficiently</p></li>
+<li><p><strong>Thread Efficiency</strong>
+- Workers avoid blocking main thread
+- Signals minimize main thread work
+- Proper thread cleanup</p></li>
+</ol>
+<p><strong>Common Bottlenecks</strong></p>
+<ul class="simple">
+<li><p>OpenGL context switching</p></li>
+<li><p>CPU-GPU data transfer</p></li>
+<li><p>Audio sampling and processing</p></li>
+<li><p>Keyboard event handling</p></li>
+</ul>
+</section>
+</section>
+<section id="best-practices-for-contributors">
+<h2>Best Practices for Contributors<a class="headerlink" href="#best-practices-for-contributors" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Respect the Architecture</strong>
+- Keep models separate from views
+- Use signals for thread communication
+- Avoid tight coupling</p></li>
+<li><p><strong>Follow Thread Safety</strong>
+- Don’t call OpenGL from worker threads
+- Use signals for synchronization
+- Protect shared data</p></li>
+<li><p><strong>Maintain Performance</strong>
+- Profile code before optimizing
+- Avoid per-frame allocations
+- Minimize main thread blocking</p></li>
+<li><p><strong>Write Clean Code</strong>
+- Add docstrings (Google format)
+- Use type hints
+- Comment non-obvious logic</p></li>
+</ol>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="setup.html"><span class="doc">Setup</span></a> - Set up development environment</p></li>
+<li><p><a class="reference internal" href="contributing.html"><span class="doc">Contributing</span></a> - Contribute to the project</p></li>
+<li><p><a class="reference internal" href="extending.html"><span class="doc">Extending</span></a> - Extend with custom features</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="setup.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Setup</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../user_guide/configuration.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Configuration</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2024, ActiveWallpaper Contributors
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Architecture</a><ul>
+<li><a class="reference internal" href="#system-overview">System Overview</a></li>
+<li><a class="reference internal" href="#component-breakdown">Component Breakdown</a></li>
+<li><a class="reference internal" href="#data-flow">Data Flow</a><ul>
+<li><a class="reference internal" href="#user-input-flow">User Input Flow</a></li>
+<li><a class="reference internal" href="#rendering-flow">Rendering Flow</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#threading-model">Threading Model</a></li>
+<li><a class="reference internal" href="#graphics-pipeline">Graphics Pipeline</a><ul>
+<li><a class="reference internal" href="#opengl-rendering">OpenGL Rendering</a></li>
+<li><a class="reference internal" href="#frame-rendering-paintgl">Frame Rendering (paintGL)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#camera-system">Camera System</a><ul>
+<li><a class="reference internal" href="#camera-control">Camera Control</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#landscape-system">Landscape System</a><ul>
+<li><a class="reference internal" href="#landscape-representation">Landscape Representation</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#node-system">Node System</a><ul>
+<li><a class="reference internal" href="#node-lifecycle">Node Lifecycle</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#configuration-system">Configuration System</a><ul>
+<li><a class="reference internal" href="#color-management">Color Management</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#performance-considerations">Performance Considerations</a><ul>
+<li><a class="reference internal" href="#optimization-techniques">Optimization Techniques</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#best-practices-for-contributors">Best Practices for Contributors</a></li>
+<li><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>

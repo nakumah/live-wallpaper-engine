@@ -1,0 +1,777 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Core" href="../api/core.html"><link rel="prev" title="Contributing" href="contributing.html">
+
+    <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
+        <title>Extending - ActiveWallpaper Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #07293E;
+  --color-brand-content: #2587B2;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #2587B2;
+  --color-brand-content: #55A0D6;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #2587B2;
+  --color-brand-content: #55A0D6;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">ActiveWallpaper Documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">ActiveWallpaper Documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../user_guide/configuration.html">Configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setup.html">Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Extending</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api/core.html">Core</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/models.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/views.html">Views</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/controllers.html">Controllers</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Resources</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license.html">License</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/developer_guide/extending.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="extending">
+<h1>Extending<a class="headerlink" href="#extending" title="Link to this heading">¶</a></h1>
+<p>This guide explains how to extend ActiveWallpaper with custom features.</p>
+<section id="extension-patterns">
+<h2>Extension Patterns<a class="headerlink" href="#extension-patterns" title="Link to this heading">¶</a></h2>
+<p>There are several ways to extend ActiveWallpaper:</p>
+<ol class="arabic simple">
+<li><p><strong>Configuration Changes</strong> - Modify colors, settings</p></li>
+<li><p><strong>New Features</strong> - Add new interaction modes</p></li>
+<li><p><strong>Custom Models</strong> - Create new landscape or animation systems</p></li>
+<li><p><strong>Effects</strong> - Add visual or audio effects</p></li>
+<li><p><strong>Integration</strong> - Connect with external systems</p></li>
+</ol>
+</section>
+<section id="adding-custom-keyboard-effects">
+<h2>Adding Custom Keyboard Effects<a class="headerlink" href="#adding-custom-keyboard-effects" title="Link to this heading">¶</a></h2>
+<section id="modify-key-handling">
+<h3>Modify Key Handling<a class="headerlink" href="#modify-key-handling" title="Link to this heading">¶</a></h3>
+<p>Edit <code class="docutils literal notranslate"><span class="pre">views/main_window.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">keyPressEvent</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">,</span> <span class="o">/</span><span class="p">):</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">key</span><span class="p">())</span>
+
+    <span class="c1"># Custom key handling</span>
+    <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">key</span><span class="p">()</span> <span class="o">==</span> <span class="n">Qt</span><span class="o">.</span><span class="n">Key</span><span class="o">.</span><span class="n">Key_Escape</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">elif</span> <span class="n">event</span><span class="o">.</span><span class="n">key</span><span class="p">()</span> <span class="o">==</span> <span class="n">Qt</span><span class="o">.</span><span class="n">Key</span><span class="o">.</span><span class="n">Key_Space</span><span class="p">:</span>
+        <span class="c1"># Custom action for spacebar</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">glWidget</span><span class="o">.</span><span class="n">createExplosion</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Default behavior</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">glWidget</span><span class="o">.</span><span class="n">addNode</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="adding-new-visual-effects">
+<h3>Adding New Visual Effects<a class="headerlink" href="#adding-new-visual-effects" title="Link to this heading">¶</a></h3>
+<p>Create a new method in <code class="docutils literal notranslate"><span class="pre">GLWidget</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">createExplosion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create an explosion effect at the center of the screen.</span>
+
+<span class="sd">    This creates a burst of nodes radiating outward.</span>
+<span class="sd">    """</span>
+    <span class="n">center</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__landscape</span><span class="o">.</span><span class="n">getVertexAtSlot</span><span class="p">(</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__landscape</span><span class="o">.</span><span class="n">getEmptySlot</span><span class="p">()</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Create multiple nodes in a pattern</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="sa">f</span><span class="s2">"explosion_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">setCenter</span><span class="p">(</span><span class="n">center</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__aliveNodes</span><span class="p">[</span><span class="sa">f</span><span class="s2">"explosion_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="creating-custom-audio-effects">
+<h2>Creating Custom Audio Effects<a class="headerlink" href="#creating-custom-audio-effects" title="Link to this heading">¶</a></h2>
+<section id="extending-soundlistener">
+<h3>Extending SoundListener<a class="headerlink" href="#extending-soundlistener" title="Link to this heading">¶</a></h3>
+<p>Add new audio processing in <code class="docutils literal notranslate"><span class="pre">core/sound_listener.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">SoundListener</span><span class="p">(</span><span class="n">QObject</span><span class="p">):</span>
+    <span class="n">ampReady</span> <span class="o">=</span> <span class="n">Signal</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">frequencyReady</span> <span class="o">=</span> <span class="n">Signal</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>  <span class="c1"># New signal</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">audioCallback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indata</span><span class="p">,</span> <span class="n">frames</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Process audio input and extract features.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            indata: Audio input samples.</span>
+<span class="sd">            frames: Number of frames.</span>
+<span class="sd">            time: Timestamp info.</span>
+<span class="sd">            status: Status flags.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="n">sd</span><span class="o">.</span><span class="n">CallbackFlags</span><span class="o">.</span><span class="n">input_overflow</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__amp</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">return</span>
+
+        <span class="c1"># Existing amplitude calculation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__amp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">indata</span><span class="p">)</span> <span class="o">/</span> <span class="n">frames</span>
+
+        <span class="c1"># New: Calculate frequency information</span>
+        <span class="n">fft</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft</span><span class="p">(</span><span class="n">indata</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+        <span class="n">frequencies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">fft</span><span class="p">)</span>
+        <span class="n">dominant_freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">frequencies</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">frequencyReady</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dominant_freq</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="connecting-to-effects">
+<h3>Connecting to Effects<a class="headerlink" href="#connecting-to-effects" title="Link to this heading">¶</a></h3>
+<p>In <code class="docutils literal notranslate"><span class="pre">MainWindowController</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">__configure</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="c1"># Existing connections</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">keyLogger</span><span class="o">.</span><span class="n">keyReleased</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handleLoggerKeyPressed</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">soundListener</span><span class="o">.</span><span class="n">ampReady</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handleListenerReady</span><span class="p">)</span>
+
+    <span class="c1"># New connection</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">soundListener</span><span class="o">.</span><span class="n">frequencyReady</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">handleFrequencyReady</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">handleFrequencyReady</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">freq</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Handle frequency data from audio input."""</span>
+    <span class="c1"># Apply frequency-based effect</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">__view</span><span class="o">.</span><span class="n">glWidget</span><span class="o">.</span><span class="n">applyFrequencyEffect</span><span class="p">(</span><span class="n">freq</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="building-custom-landscape-systems">
+<h2>Building Custom Landscape Systems<a class="headerlink" href="#building-custom-landscape-systems" title="Link to this heading">¶</a></h2>
+<section id="extending-the-landscape-model">
+<h3>Extending the Landscape Model<a class="headerlink" href="#extending-the-landscape-model" title="Link to this heading">¶</a></h3>
+<p>Create a new landscape type:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In models/landscape.py</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WaveLandscape</span><span class="p">(</span><span class="n">Landscape</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Landscape with wave-based deformation."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__wave_amplitude</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">setTimeStep</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Update landscape with wave animation."""</span>
+        <span class="c1"># Calculate wave using sine functions</span>
+        <span class="n">wave</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__wave_amplitude</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
+
+        <span class="c1"># Apply to vertices</span>
+        <span class="c1"># ... implementation ...</span>
+</pre></div>
+</div>
+</section>
+<section id="using-custom-landscape">
+<h3>Using Custom Landscape<a class="headerlink" href="#using-custom-landscape" title="Link to this heading">¶</a></h3>
+<p>In <code class="docutils literal notranslate"><span class="pre">views/gl_widget.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+    <span class="c1"># Use custom landscape</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">__landscape</span> <span class="o">=</span> <span class="n">WaveLandscape</span><span class="p">()</span>
+
+    <span class="c1"># Rest of initialization...</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="adding-new-interactive-objects">
+<h2>Adding New Interactive Objects<a class="headerlink" href="#adding-new-interactive-objects" title="Link to this heading">¶</a></h2>
+<section id="creating-a-custom-node-type">
+<h3>Creating a Custom Node Type<a class="headerlink" href="#creating-a-custom-node-type" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In models/node.py</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SpecialNode</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A special node with unique behavior."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__special_timer</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">hurt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Custom damage behavior."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__special_timer</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># Special effect every 5 hurts</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__special_timer</span> <span class="o">%</span> <span class="mi">5</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">applySpecialEffect</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">applySpecialEffect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Apply unique visual effect."""</span>
+        <span class="c1"># Custom behavior</span>
+        <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="using-in-glwidget">
+<h3>Using in GLWidget<a class="headerlink" href="#using-in-glwidget" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">__createNode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># Use special node for certain keys</span>
+    <span class="k">if</span> <span class="n">pid</span> <span class="o">==</span> <span class="s2">"Key.space"</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">SpecialNode</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+
+    <span class="c1"># Rest of node setup...</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="integrating-external-systems">
+<h2>Integrating External Systems<a class="headerlink" href="#integrating-external-systems" title="Link to this heading">¶</a></h2>
+<section id="connecting-to-web-apis">
+<h3>Connecting to Web APIs<a class="headerlink" href="#connecting-to-web-apis" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">aiohttp</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ExternalIntegration</span><span class="p">(</span><span class="n">QObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Integration with external services."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetchWeatherData</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Fetch weather data from API."""</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">aiohttp</span><span class="o">.</span><span class="n">ClientSession</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'https://api.weather.com/'</span><span class="p">)</span> <span class="k">as</span> <span class="n">resp</span><span class="p">:</span>
+                <span class="k">return</span> <span class="k">await</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="sending-data-to-external-services">
+<h3>Sending Data to External Services<a class="headerlink" href="#sending-data-to-external-services" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">logToExternalService</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Log events to external analytics."""</span>
+    <span class="c1"># Send to your service</span>
+    <span class="c1"># requests.post('https://your-analytics.com/log', json=event_data)</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="adding-configuration-files">
+<h2>Adding Configuration Files<a class="headerlink" href="#adding-configuration-files" title="Link to this heading">¶</a></h2>
+<section id="creating-a-config-module">
+<h3>Creating a Config Module<a class="headerlink" href="#creating-a-config-module" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In core/config.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Application configuration manager."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"config.json"</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_config</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Load configuration from JSON file."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config_file</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_default_config</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_default_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return default configuration."""</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"fps"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span>
+            <span class="s2">"audio_enabled"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"keyboard_enabled"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"colors"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"#07293E"</span><span class="p">,</span>
+                <span class="s2">"accent"</span><span class="p">:</span> <span class="s2">"#2587B2"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Save configuration to file."""</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config_file</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">settings</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="using-configuration">
+<h3>Using Configuration<a class="headerlink" href="#using-configuration" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In main.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+
+<span class="n">config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+<span class="c1"># In gl_widget.py</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">__frameTimer</span><span class="o">.</span><span class="n">setInterval</span><span class="p">(</span><span class="mi">1000</span> <span class="o">//</span> <span class="n">config</span><span class="o">.</span><span class="n">settings</span><span class="p">[</span><span class="s2">"fps"</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="performance-optimization">
+<h2>Performance Optimization<a class="headerlink" href="#performance-optimization" title="Link to this heading">¶</a></h2>
+<section id="profiling-your-extension">
+<h3>Profiling Your Extension<a class="headerlink" href="#profiling-your-extension" title="Link to this heading">¶</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>cProfile<span class="w"> </span>-s<span class="w"> </span>cumulative<span class="w"> </span>main.py
+</pre></div>
+</div>
+</section>
+<section id="optimization-techniques">
+<h3>Optimization Techniques<a class="headerlink" href="#optimization-techniques" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>GPU Optimization</strong>:
+- Use vertex shaders for per-vertex computation
+- Batch rendering calls
+- Minimize texture uploads</p></li>
+<li><p><strong>CPU Optimization</strong>:
+- Cache results
+- Avoid per-frame allocations
+- Use numpy vectorization</p></li>
+<li><p><strong>Memory Optimization</strong>:
+- Reuse buffers
+- Limit object creation
+- Clean up old objects</p></li>
+</ol>
+</section>
+</section>
+<section id="testing-your-extensions">
+<h2>Testing Your Extensions<a class="headerlink" href="#testing-your-extensions" title="Link to this heading">¶</a></h2>
+<section id="unit-tests">
+<h3>Unit Tests<a class="headerlink" href="#unit-tests" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In tests/test_custom_node.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">models.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpecialNode</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_special_node_creation</span><span class="p">():</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">SpecialNode</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"test"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_special_effect_timing</span><span class="p">():</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">SpecialNode</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">hurt</span><span class="p">()</span>
+    <span class="c1"># Assert effect was applied</span>
+</pre></div>
+</div>
+</section>
+<section id="integration-tests">
+<h3>Integration Tests<a class="headerlink" href="#integration-tests" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Test interaction between components</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_landscape_node_interaction</span><span class="p">():</span>
+    <span class="n">landscape</span> <span class="o">=</span> <span class="n">WaveLandscape</span><span class="p">()</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="n">landscape</span><span class="o">.</span><span class="n">flagSlot</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="c1"># Assert node and landscape work together</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="publishing-your-extension">
+<h2>Publishing Your Extension<a class="headerlink" href="#publishing-your-extension" title="Link to this heading">¶</a></h2>
+<section id="sharing-code">
+<h3>Sharing Code<a class="headerlink" href="#sharing-code" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Create a fork and feature branch</p></li>
+<li><p>Submit a Pull Request</p></li>
+<li><p>See <a class="reference internal" href="contributing.html"><span class="doc">Contributing</span></a> for guidelines</p></li>
+</ol>
+</section>
+<section id="community-extensions">
+<h3>Community Extensions<a class="headerlink" href="#community-extensions" title="Link to this heading">¶</a></h3>
+<p>Consider publishing to the community:</p>
+<ul class="simple">
+<li><p>Create a separate repository</p></li>
+<li><p>Document usage and installation</p></li>
+<li><p>Link from main project README</p></li>
+</ul>
+</section>
+</section>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
+<p>Document your extension:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">createExplosion</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create an explosion effect at the center of the screen.</span>
+
+<span class="sd">    The explosion creates 10 nodes in a circular pattern that</span>
+<span class="sd">    fade out over time, creating a burst effect.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; widget = GLWidget()</span>
+<span class="sd">        &gt;&gt;&gt; widget.createExplosion()</span>
+
+<span class="sd">    Note:</span>
+<span class="sd">        Requires the landscape to have available slots.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If no empty landscape slots available.</span>
+<span class="sd">    """</span>
+    <span class="k">pass</span>
+</pre></div>
+</div>
+</section>
+<section id="resources">
+<h2>Resources<a class="headerlink" href="#resources" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="architecture.html"><span class="doc">Architecture</span></a> - Understand system design</p></li>
+<li><p><a class="reference internal" href="setup.html"><span class="doc">Setup</span></a> - Development setup</p></li>
+<li><p>OpenGL Tutorial: <a class="reference external" href="https://learnopengl.com">learnopengl.com</a></p></li>
+<li><p>PySide6 Docs: <a class="reference external" href="https://doc.qt.io/qtforpython/">doc.qt.io/qtforpython</a></p></li>
+<li><p>PyOpenGL Docs: <a class="reference external" href="http://pyopengl.sourceforge.net/">PyOpenGL</a></p></li>
+</ul>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Explore the codebase: <a class="reference internal" href="architecture.html"><span class="doc">Architecture</span></a></p></li>
+<li><p>Set up development: <a class="reference internal" href="setup.html"><span class="doc">Setup</span></a></p></li>
+<li><p>Contribute back: <a class="reference internal" href="contributing.html"><span class="doc">Contributing</span></a></p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../api/core.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Core</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="contributing.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Contributing</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2024, ActiveWallpaper Contributors
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Extending</a><ul>
+<li><a class="reference internal" href="#extension-patterns">Extension Patterns</a></li>
+<li><a class="reference internal" href="#adding-custom-keyboard-effects">Adding Custom Keyboard Effects</a><ul>
+<li><a class="reference internal" href="#modify-key-handling">Modify Key Handling</a></li>
+<li><a class="reference internal" href="#adding-new-visual-effects">Adding New Visual Effects</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#creating-custom-audio-effects">Creating Custom Audio Effects</a><ul>
+<li><a class="reference internal" href="#extending-soundlistener">Extending SoundListener</a></li>
+<li><a class="reference internal" href="#connecting-to-effects">Connecting to Effects</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#building-custom-landscape-systems">Building Custom Landscape Systems</a><ul>
+<li><a class="reference internal" href="#extending-the-landscape-model">Extending the Landscape Model</a></li>
+<li><a class="reference internal" href="#using-custom-landscape">Using Custom Landscape</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#adding-new-interactive-objects">Adding New Interactive Objects</a><ul>
+<li><a class="reference internal" href="#creating-a-custom-node-type">Creating a Custom Node Type</a></li>
+<li><a class="reference internal" href="#using-in-glwidget">Using in GLWidget</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#integrating-external-systems">Integrating External Systems</a><ul>
+<li><a class="reference internal" href="#connecting-to-web-apis">Connecting to Web APIs</a></li>
+<li><a class="reference internal" href="#sending-data-to-external-services">Sending Data to External Services</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#adding-configuration-files">Adding Configuration Files</a><ul>
+<li><a class="reference internal" href="#creating-a-config-module">Creating a Config Module</a></li>
+<li><a class="reference internal" href="#using-configuration">Using Configuration</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#performance-optimization">Performance Optimization</a><ul>
+<li><a class="reference internal" href="#profiling-your-extension">Profiling Your Extension</a></li>
+<li><a class="reference internal" href="#optimization-techniques">Optimization Techniques</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#testing-your-extensions">Testing Your Extensions</a><ul>
+<li><a class="reference internal" href="#unit-tests">Unit Tests</a></li>
+<li><a class="reference internal" href="#integration-tests">Integration Tests</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#publishing-your-extension">Publishing Your Extension</a><ul>
+<li><a class="reference internal" href="#sharing-code">Sharing Code</a></li>
+<li><a class="reference internal" href="#community-extensions">Community Extensions</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#documentation">Documentation</a></li>
+<li><a class="reference internal" href="#resources">Resources</a></li>
+<li><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
