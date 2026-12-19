@@ -1,12 +1,8 @@
-============================
+==============================
 ActiveWallpaper Documentation
-============================
+==============================
 
 Welcome to ActiveWallpaper documentation! This is an interactive OpenGL-based wallpaper engine for Windows that reacts to keyboard input and ambient sound.
-
-.. image:: /images/banner.rst
-   :alt: ActiveWallpaper Banner
-   :align: center
 
 .. toctree::
    :maxdepth: 2

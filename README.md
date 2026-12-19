@@ -120,14 +120,46 @@ venv\Scripts\activate
 
 # Install dev dependencies
 pip install -r requirements.txt
-pip install pytest sphinx black flake8
+pip install pytest sphinx sphinx-rtd-theme myst-parser furo black flake8
 
 # Run tests
 pytest
+```
 
-# Build docs
+### Building Documentation
+
+The project uses **Sphinx** for documentation. Here are three ways to build it:
+
+#### Option 1: Automatic (Easiest - Windows)
+```bash
+# Double-click this file from Windows Explorer
+open_docs.bat
+```
+This will automatically build (if needed) and open the documentation in your browser.
+
+#### Option 2: Command Line
+```bash
 cd docs
-make html
+python -m sphinx -b html . _build/html
+# Then open _build/html/index.html in your browser
+```
+
+#### Option 3: Live Reloading (Best for Writing Docs)
+```bash
+pip install sphinx-autobuild
+sphinx-autobuild docs docs/_build/html
+# Then open http://localhost:8000 in your browser
+# Changes to .rst files will auto-rebuild
+```
+
+#### Documentation Structure
+```
+docs/
+├── user_guide/        # User guides (installation, usage, configuration)
+├── developer_guide/   # Developer guides (architecture, setup, contributing)
+├── api/               # Auto-generated API documentation
+├── conf.py            # Sphinx configuration
+└── index.rst          # Documentation homepage
 ```
 
 ### Contributing
@@ -154,7 +186,7 @@ flake8 .
 
 ## 📸 Screenshots
 
-(Add screenshots of the wallpaper in action here)
+![Screenshot](docs/_static/screenshot.png)
 
 ## 🔍 How It Works
 
